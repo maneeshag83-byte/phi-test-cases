@@ -1,0 +1,67 @@
+
+Sub Extract_Links()
+ 
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim i As Long
+    Dim txt As String
+    Dim regex As Object
+    Dim matches As Object
+    Dim m As Object
+    Dim result As String
+ 
+    Set ws = ActiveSheet
+ 
+    ' Last row based on C column
+    lastRow = ws.Cells(ws.Rows.Count, "C").End(xlUp).Row
+ 
+    ' Create RegEx Object
+    Set regex = CreateObject("VBScript.RegExp")
+ 
+    With regex
+        .Global = True
+        .IgnoreCase = True
+ 
+        ' Extract URLs / Links
+        .Pattern = "((https?://|www\.)[^\s]+)|([A-Za-z0-9.-]+\.(com|in|org|net|edu|gov|io|co|us|uk)[^\s]*)"
+    End With
+ 
+    ' Loop through E column
+    For i = 2 To lastRow
+ 
+        txt = CStr(ws.Cells(i, "C").Value)
+        result = ""
+ 
+        If regex.Test(txt) Then
+ 
+            Set matches = regex.Execute(txt)
+ 
+            For Each m In matches
+ 
+                If result = "" Then
+                    result = m.Value
+                Else
+ 
+                    ' Avoid duplicates
+                    If InStr(1, result, m.Value, vbTextCompare) = 0 Then
+                        result = result & " | " & m.Value
+                    End If
+ 
+                End If
+ 
+            Next m
+ 
+            ' Output links into AI column
+            ws.Cells(i, "AI").Value = result
+ 
+        Else
+ 
+            ws.Cells(i, "AI").Value = "No Link Found"
+ 
+        End If
+ 
+    Next i
+ 
+    MsgBox "Link Extraction Completed!", vbInformation
+ 
+End Sub
