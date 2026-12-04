@@ -1,67 +1,25 @@
+General Information – Clinical Context (No PHI)
 
-Sub Extract_Links()
- 
-    Dim ws As Worksheet
-    Dim lastRow As Long
-    Dim i As Long
-    Dim txt As String
-    Dim regex As Object
-    Dim matches As Object
-    Dim m As Object
-    Dim result As String
- 
-    Set ws = ActiveSheet
- 
-    ' Last row based on C column
-    lastRow = ws.Cells(ws.Rows.Count, "C").End(xlUp).Row
- 
-    ' Create RegEx Object
-    Set regex = CreateObject("VBScript.RegExp")
- 
-    With regex
-        .Global = True
-        .IgnoreCase = True
- 
-        ' Extract URLs / Links
-        .Pattern = "((https?://|www\.)[^\s]+)|([A-Za-z0-9.-]+\.(com|in|org|net|edu|gov|io|co|us|uk)[^\s]*)"
-    End With
- 
-    ' Loop through E column
-    For i = 2 To lastRow
- 
-        txt = CStr(ws.Cells(i, "C").Value)
-        result = ""
- 
-        If regex.Test(txt) Then
- 
-            Set matches = regex.Execute(txt)
- 
-            For Each m In matches
- 
-                If result = "" Then
-                    result = m.Value
-                Else
- 
-                    ' Avoid duplicates
-                    If InStr(1, result, m.Value, vbTextCompare) = 0 Then
-                        result = result & " | " & m.Value
-                    End If
- 
-                End If
- 
-            Next m
- 
-            ' Output links into AI column
-            ws.Cells(i, "AI").Value = result
- 
-        Else
- 
-            ws.Cells(i, "AI").Value = "No Link Found"
- 
-        End If
- 
-    Next i
- 
-    MsgBox "Link Extraction Completed!", vbInformation
- 
-End Sub
+Include only general, non-identifiable clinical information relevant to the patient's medical condition and encounter.
+
+Include:
+- Clinical presentation and symptoms
+- Signs and symptoms (fever, chills, fatigue, pain, etc.)
+- Medical conditions and diagnoses
+- Clinical findings and observations
+- Laboratory and imaging findings
+- Treatment and medications (general clinical details)
+- Procedures and interventions
+- Clinical assessments and care plans
+- Patient status and clinical outcomes
+- Relevant medical history, if documented in a non-identifiable form
+Strictly Exclude:
+- Patient names and initials
+- Names of relatives or family members
+- MRN, IDs, accession numbers, and external IDs
+- Phone numbers and email addresses
+- Residential addresses and locations that identify individuals
+- Dates of birth and other identifying dates
+- Hospital or provider-specific identifiers
+- Names of doctors, nurses, and other healthcare professionals
+- Any other Protected Health Information (PHI)
